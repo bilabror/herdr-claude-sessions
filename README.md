@@ -42,3 +42,7 @@ These are Claude Code's internal files, so a Claude Code update may need a fix h
 ## Remove
 
 Switch to another layout, then delete `layouts/herdr-sessions.json`, `mods/claude-sessions/` and `data/claude-sessions/` from `~/.config/herdr-app`.
+
+## License
+
+[MIT](LICENSE). `extras/herdr-sessions.json` is adapted from Herdr's `main` layout, which is under Herdr's own license (Apache 2.0). `play.svg` is from [Lucide](https://lucide.dev); its notice is next to it.
