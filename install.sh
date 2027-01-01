@@ -10,7 +10,7 @@ cp "$here"/mods/claude-sessions/* "$app/mods/claude-sessions/"
 if [ -e "$app/layouts/herdr-sessions.json" ]; then
   echo "Kept your layouts/herdr-sessions.json."
 else
-  cp "$here/layouts/herdr-sessions.json" "$app/layouts/"
+  cp "$here/extras/herdr-sessions.json" "$app/layouts/"
 fi
 herdr-app check "$app/mods/claude-sessions"
 echo "Installed. Show it with: herdr-app do layout.switch '{\"name\":\"herdr-sessions\"}'"

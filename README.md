@@ -2,6 +2,8 @@
 
 A sidebar section for the [Herdr](https://herdr.dev) app that lists every Claude Code session on your Mac.
 
+![The Sessions section beside an open conversation](preview.png)
+
 - **Search** by title, folder or what was said in the conversation.
 - **Review** a session's conversation in a dialog.
 - **Rename** a session. Claude Code uses the new name too.
@@ -20,7 +22,7 @@ herdr-app do layout.switch '{"name":"herdr-sessions"}'
 
 To update, `git pull` and run `./install.sh` again. It keeps your copy of the layout.
 
-`herdr-sessions` is a clone of Herdr's `main` layout with one more block, so it doesn't follow Herdr's updates to `main`. To use the section in your own layout, add this block to its sidebar:
+`herdr-sessions` (in `extras/`) is a clone of Herdr's `main` layout with one more block, so it doesn't follow Herdr's updates to `main`. To use the section in your own layout, add this block to its sidebar:
 
 ```json
 { "id": "claude-sessions", "type": "block", "size": { "weight": 1.4 }, "min": 120, "content": { "mod": "claude-sessions" } }
