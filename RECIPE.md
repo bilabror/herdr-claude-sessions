@@ -19,8 +19,8 @@ Narrower than 130px, the section is one clock icon that widens the sidebar to 26
 
 **The conversation**, a dialog 860px wide and 85% of the window high:
 
-- A header with the title (15px), the folder and last activity, then Rename and a solid Continue button ("Go to terminal" when it's running).
-- The messages. Yours sit on `hover` with "You" in `accent`; Claude's have no background. Text is Markdown. Tool calls are one line each: the tool's name and what it was for.
+- A header with the title (15px), the folder and last activity, and the session ID (click to copy), then Rename and a solid Continue button ("Go to terminal" when it's running).
+- The messages. Yours sit on `hover` with "You" in `accent`; Claude's have no background. Text is Markdown. Tool calls are one line each: the tool's name and what it was for. Commands run with `!` show in the terminal font with their output under them, errors in `blocked`.
 - The last 40 turns, with "Show earlier messages" above them.
 
 ## How it behaves
@@ -39,7 +39,7 @@ Narrower than 130px, the section is one clock icon that widens the sidebar to 26
   - `main.js`: the section. `history.js`: the conversation. `rename.js`: the name field both use. `store.js`: calls the script and continues sessions.
   - `sessions.py`: `list`, `search`, `history` and `rename`, printing JSON.
 - From `herdr`: `exec`, `openOverlay`, `closeOverlay`, `notify`, `panes`, `terminals`, `spaces`, `theme`, `window`. Commands: `tab.new`, `space.new`, `pane.focus`, `terminal.peek`, `layout.resize`.
-- Programs: `/usr/bin/python3`, `ps` and `claude`. No network.
+- Programs: `/usr/bin/python3`, `ps`, `pbcopy` and `claude`. No network.
 - Icons: its own `play.svg`; the rest are from `mods/workspace-chrome/`.
 
 ## Watch out
@@ -50,6 +50,7 @@ Narrower than 130px, the section is one clock icon that widens the sidebar to 26
 - Transcripts get big. They only grow, so keep an index with the offset read so far, and skip a last line with no newline.
 - Running sessions are in `~/.claude/sessions/*.json`. Check the process is still Claude; `HC_TERMINAL_ID` in its environment is its Herdr terminal.
 - User records also hold tool results and tagged text Claude Code adds. Strip those, or they show as things the person said.
+- A `!` command is a message that is only `<bash-input>`; its output is one that is only `<bash-stdout>` and `<bash-stderr>`. Match the whole message, since a person can type those tags too.
 - Sessions with no real message are left out.
 - Messages over 20,000 characters are cut, with a note. Rewound branches show in file order.
 - Only this computer's sessions, and only tried on macOS. These are Claude Code's internal files (tried with 2.1.358) and can change.

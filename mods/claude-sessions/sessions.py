@@ -11,7 +11,7 @@ from datetime import datetime
 
 CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
 PROJECTS = os.path.join(CONFIG, "projects")
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 MAX_TEXT = 20000
 
 
@@ -44,10 +44,36 @@ def raw_text(content):
     return ""
 
 
+def shell_part(rec):
+    """A command the person ran with ! or its output, as {"shell"} or {"stdout", "stderr"}; else None.
+
+    Claude Code saves each as a message that is nothing but these tags. A message that only
+    mentions them is something the person typed."""
+    if rec.get("type") != "user" or rec.get("isSidechain"):
+        return None
+    s = raw_text((rec.get("message") or {}).get("content")).strip()
+
+    def clean(text):
+        text = re.sub(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))", "", text)
+        text = text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").strip("\n").rstrip()
+        return text[:MAX_TEXT] + "\n… (shortened)" if len(text) > MAX_TEXT else text
+
+    m = re.fullmatch(r"<bash-input>(.*)</bash-input>", s, re.S)
+    if m:
+        return {"shell": clean(m.group(1))}
+    m = re.fullmatch(r"<bash-stdout>(.*?)</bash-stdout>\s*(?:<bash-stderr>(.*)</bash-stderr>)?", s, re.S)
+    if m:
+        return {"stdout": clean(m.group(1)), "stderr": clean(m.group(2) or "")}
+    return None
+
+
 def user_text(rec):
     """What the person typed, without the tags Claude Code wraps around it."""
     if rec.get("isMeta") or rec.get("isSidechain") or rec.get("isCompactSummary"):
         return ""
+    shell = shell_part(rec)
+    if shell:
+        return "! " + shell["shell"] if "shell" in shell else ""
     s = raw_text((rec.get("message") or {}).get("content"))
     s = re.sub(r"<(system-reminder|local-command-caveat|local-command-stdout|local-command-stderr|command-message|task-notification)>.*?</\1>", "", s, flags=re.S)
     name = re.search(r"<command-name>(.*?)</command-name>", s, re.S)
@@ -189,7 +215,8 @@ def cmd_search(query):
                 if not rec or rec.get("isSidechain"):
                     continue
                 if rec.get("type") == "user":
-                    text = user_text(rec)
+                    shell = shell_part(rec) or {}
+                    text = user_text(rec) or "%s %s" % (shell.get("stdout", ""), shell.get("stderr", ""))
                 elif rec.get("type") == "assistant":
                     text = raw_text((rec.get("message") or {}).get("content"))
                 else:
@@ -217,6 +244,15 @@ def cmd_history(sid, limit):
         for line in f:
             rec = parse(line)
             if not rec or rec.get("isSidechain") or rec.get("type") not in ("user", "assistant"):
+                continue
+            shell = shell_part(rec)
+            if shell:
+                # The output belongs under its command.
+                after = turns and turns[-1]["role"] == "user" and "shell" in turns[-1]["parts"][-1]
+                if "stdout" in shell and after:
+                    turns[-1]["parts"].append(shell)
+                else:
+                    turns.append({"n": len(turns), "role": "user", "at": when(rec), "parts": [shell]})
                 continue
             if rec["type"] == "user":
                 text, tools = user_text(rec), []
